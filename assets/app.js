@@ -479,7 +479,7 @@ function openMock(i){
   const PAPER = PAPERS[typeof i === "number" ? i : 0];
   if (!$("paper")){ location.href = ROOT + "paper.html?t=" + encodeURIComponent(PAPER.title); return; }
   const box = $("paper"); try { if (localStorage.getItem("studyspace-exam-v1:" + PAPER.title) && typeof openExam === "function") return openExam(PAPERS.indexOf(PAPER)); } catch (e) {}
-  box.hidden = false; box.replaceChildren(); box.classList.remove("exam");
+  document.body.classList.remove("sitting"); box.hidden = false; box.replaceChildren(); box.classList.remove("exam"); document.body.classList.add("haspaper");
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const head = el("div", "ph"); head.append(el("h3", "", PAPER.title), el("div", "", PAPER.sub));
   const meta = el("div", "pm"); for (const [k, v] of PAPER.meta) meta.append(el("div", "", k + ": " + v)); head.append(meta);
@@ -524,7 +524,7 @@ function openMock(i){
     const done = mkbtn(st[p.title] === "done" ? "✓ Marked as done" : "✓ Mark as done", "go", () => { const nv = st[p.title] === "done" ? "opened" : "done"; st[p.title] = nv; save(); done.textContent = nv === "done" ? "✓ Marked as done" : "✓ Mark as done"; if (window.hubRefresh) window.hubRefresh(); });
     const top = document.createElement("div"); top.className = "pnav"; top.append(mkbtn("← All papers", "", back));
     const bot = document.createElement("div"); bot.className = "pnav bot"; bot.append(done, mkbtn("← All papers", "", back));
-    box.insertBefore(top, box.firstChild); box.append(bot);
+    if (!document.getElementById("pback")) box.insertBefore(top, box.firstChild); box.append(bot);
   };
 })();
 /* ---- flashcard viewer ---- */
@@ -602,6 +602,8 @@ function openExam(idx){
   const Qs = PAPER.sections.flatMap(s => s.items.filter(i => i.t === "q"));
   const totals = {}; for (const q of Qs) for (const [c, m] of q.c) totals[c] = (totals[c] || 0) + m;
   const total = Object.values(totals).reduce((a, b) => a + b, 0);
+  document.body.classList.remove("sitting");
+  if (!$("pback")){ location.href = ROOT + "paper.html?t=" + encodeURIComponent(PAPER.title) + "&exam=1"; return; }
   let usedSecs = null;
   clearInterval(timer);
   box.hidden = false; box.replaceChildren(); box.classList.add("exam");
@@ -623,7 +625,7 @@ function openExam(idx){
   const rw = el("div", "row"); rw.append(go, bk); r.append(ul, rw); box.append(r); box.scrollIntoView({block: "start"}); return;
 
   // ---- 2. Sitting
-  function sit(s){
+  function sit(s){ document.body.classList.add("sitting");
     box.replaceChildren();
     const bar = el("div", "exbar"), tm = el("b", "extime", ""), cnt = el("span", "excount", ""), sb = el("button", "go", "Submit paper");
     bar.append(tm, cnt, sb); box.append(bar);
@@ -649,11 +651,14 @@ function openExam(idx){
     const fin = el("div", "row"); const sb2 = el("button", "go", "Submit paper"); fin.append(sb2); box.append(fin);
     function collect(){ const a = {}; for (const n in fields) if (fields[n].value.trim()) a[n] = fields[n].value; return a; }
     function save(){ s.ans = collect(); lsSet(KEY, s); }
+    /* also save when the page is closed, hidden or left, so nothing typed is lost */
+    const leave = () => { if (document.body.classList.contains("sitting") && document.contains(bar)) save(); };
+    addEventListener("pagehide", leave); document.addEventListener("visibilitychange", () => { if (document.hidden) leave(); });
     function upd(){ const n = Object.keys(collect()).length; cnt.textContent = n + " of " + Qs.length + " answered"; }
     function tick(){ const left = Math.max(0, Math.round((s.end - Date.now()) / 1000)); tm.textContent = "" + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"); tm.classList.toggle("low", left <= 300);
       if (left <= 0){ clearInterval(timer); save(); mark(s.ans, true); } }
     const submit = () => { const n = Qs.length - Object.keys(collect()).length;
-      if (n > 0 && !window.__exconf){ window.__exconf = true; const w = el("div", "exwarn", "You have " + n + " unanswered question" + (n > 1 ? "s" : "") + ". Press Submit again to finish anyway."); fin.before(w); setTimeout(() => { window.__exconf = false; w.remove(); }, 6000); return; }
+      if (n > 0 && !window.__exconf){ window.__exconf = true; const w = el("div", "exwarn", "You have " + n + " unanswered question" + (n > 1 ? "s" : "") + ". Press Submit again to finish anyway."); bar.append(w); setTimeout(() => { window.__exconf = false; w.remove(); }, 6000); return; }
       window.__exconf = false; clearInterval(timer); save(); mark(s.ans, false); };
     sb.onclick = submit; sb2.onclick = submit; upd(); tick(); timer = setInterval(tick, 1000); box.scrollIntoView({block: "start"}); }
 
@@ -696,15 +701,15 @@ function openExam(idx){
     } finally { wrap.remove(); }
   }
   function subPanel(ans, getGot){
-    const d = el("div", "exsubmit"); d.append(el("h3", "", "📤 Send your answers to your teacher"), el("p", "note", "Download a PDF of what you wrote. Nothing is uploaded: the file is made on your device, then you send it to your teacher yourself."));
+    const d = el("div", "exsubmit"); d.append(el("h3", "", "Send your answers to your teacher"), el("p", "note", "Download a PDF of what you wrote. Nothing is uploaded: the file is made on your device, then you send it to your teacher yourself."));
     const nm = el("input"); nm.type = "text"; nm.placeholder = "Your name (optional, goes in the file only)"; nm.setAttribute("aria-label", "Your name"); nm.className = "exname"; nm.maxLength = 60;
-    const r = el("div", "row"), b1 = el("button", "", "⬇ Download text (.txt)"), b2 = el("button", "go", "⬇ Download PDF");
+    const r = el("div", "row"), b1 = el("button", "", "Download text (.txt)"), b2 = el("button", "go", "Download PDF");
     b1.onclick = () => give(fname("txt"), "text/plain;charset=utf-8", submission(ans, nm.value.trim(), getGot()).txt);
     b2.onclick = () => { b2.disabled = true; const old = b2.textContent; b2.textContent = "Preparing PDF…"; makePdf(ans, nm.value.trim(), getGot()).catch(() => { give(fname("html"), "text/html;charset=utf-8", submission(ans, nm.value.trim(), getGot()).html); alert("The PDF could not be made on this device, so a printable page was saved instead. Open it and choose Print, then Save as PDF."); }).then(() => { b2.disabled = false; b2.textContent = old; }); };
     r.append(b1, b2); d.append(nm, r); return d; }
 
   // ---- 3. Self-marking
-  function mark(ans, timeUp){
+  function mark(ans, timeUp){ document.body.classList.remove("sitting");
     clearInterval(timer); { const sv = lsGet(KEY); if (sv && sv.end) usedSecs = Math.max(0, Math.min(PAPER.mins * 60, Math.round((Math.min(Date.now(), sv.end) - (sv.end - PAPER.mins * 60000)) / 1000))); } lsDel(KEY); box.replaceChildren();
     const loading = el("p", "", "Loading the model answers…"); box.append(loading);
     loadAnswers(A => {
@@ -763,7 +768,15 @@ function openExam(idx){
   const metaOf = (p, k) => { const m = (p.meta || []).find(x => x[0] === k); return m ? m[1] : ""; };
   const topicOf = p => { const b = p.btn || p.title; const i = b.indexOf(": "); return i > 0 ? b.slice(i + 2) : b; };
   const link = (href, txt, cls) => { const a = el("a", cls || "", txt); a.href = ROOT + href; return a; };
-  document.querySelectorAll("header nav a").forEach(a => { if (a.pathname === location.pathname) a.setAttribute("aria-current", "page"); });
+  document.querySelectorAll("header nav a").forEach(a => { if (a.pathname.replace(/index\.html$/, "") === location.pathname.replace(/index\.html$/, "")) a.setAttribute("aria-current", "page"); });
+  const hdr = document.querySelector("header"), mb = document.getElementById("menubtn");
+  const menu = o => { hdr.classList.toggle("open", o); mb.setAttribute("aria-expanded", o); };
+  mb.onclick = () => menu(!hdr.classList.contains("open"));
+  addEventListener("keydown", e => { if (e.key !== "Escape") return; if (dd && dd.open){ dd.open = false; dd.querySelector("summary").focus(); } else if (hdr.classList.contains("open")){ menu(false); mb.focus(); } else if ($("chat").classList.contains("open")){ closeChat(false); $("fab").focus(); } });
+  if (["terms", "tips"].includes(PAGE)) document.querySelector('header nav a[href$="tools.html"]').setAttribute("aria-current", "page");
+  if (PAGE === "guide" || PAGE === "paper") document.querySelector('header nav a[href$="exam.html"]').setAttribute("aria-current", "page");
+  const subl = [...document.querySelectorAll(".subnav a")];
+  if (subl.length){ const spy = () => { let on = null; for (const a of subl){ const t = document.querySelector(a.getAttribute("href")); if (t && t.offsetHeight && t.getBoundingClientRect().top < 170) on = a; } subl.forEach(a => a === on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")); }; addEventListener("scroll", spy, {passive: true}); spy(); }
   // header dropdown
   const dd = document.querySelector("details.dd"); if (dd){ document.addEventListener("click", e => { if (!dd.contains(e.target)) dd.open = false; }); }
 
@@ -776,7 +789,8 @@ function openExam(idx){
 
   dsInit(PAGE);
   if (PAGE === "home"){
-    const pick = document.getElementById("picksubj"); if (pick) pick.onclick = e => { e.stopPropagation(); scrollTo({top: 0}); dd.open = true; dd.querySelector(".ddm a").focus(); };
+    try { for (const k of Object.keys(localStorage)) if (k.startsWith("studyspace-exam-v1:")){ const x = JSON.parse(localStorage.getItem(k) || "null"), t = k.slice(19); if (!x || !x.end || !PAPERS.some(p => p.title === t)) continue;
+      const left = Math.round((x.end - Date.now()) / 60000), a = el("a", "dsbanner resume"); a.href = "paper.html?t=" + encodeURIComponent(t) + "&exam=1"; const tx = el("span"); tx.append(el("b", "", left > 0 ? "Exam in progress: " : "Time is up: "), t + (left > 0 ? ". " + left + (left === 1 ? " minute" : " minutes") + " left." : ". Your paper is ready to mark.")); a.append(tx, el("span", "dsgo", left > 0 ? "Continue" : "Mark it")); document.querySelector(".hero").after(a); break; } } catch (e) {}
   }
 
   if (PAGE === "subject"){
@@ -789,9 +803,14 @@ function openExam(idx){
     const st = $q("stats"); for (const [n, l] of [[U.length, U.length === 1 ? "unit" : "units"], [nTop, "topics"], [units.length + old.length, "unit papers"], [full.length, "full mocks"], [nCards, "flashcards"]]){ const d = el("div", "stat"); d.append(el("b", "", n), el("span", "", l)); st.append(d); }
     // units
     const ug = $q("unitgrid");
+    const groupOf = u => { const m = u.t.match(/physics|chemistry|biology/i); return m ? cap(m[0].toLowerCase()) : ""; };
+    const groups = [...new Set(U.map(groupOf).filter(Boolean))];
+    if (groups.length > 1){ const bar = el("div", "tabs"); bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Filter units");
+      ["All", ...groups].forEach(gn => { const b = el("button", "", gn); b.setAttribute("aria-pressed", gn === "All"); b.onclick = () => { [...bar.children].forEach(x => x.setAttribute("aria-pressed", x === b)); ug.querySelectorAll(".ucard").forEach(c => c.hidden = gn !== "All" && c.dataset.g !== gn); }; bar.append(b); });
+      ug.before(bar); }
     U.forEach((u, i) => {
-      const c = el("div", "ucard"); c.style.setProperty("--c", col);
-      c.append(el("div", "un", String(i + 1)), el("h3", "", u.t));
+      const c = el("details", "ucard"), sm = el("summary"); c.open = U.length <= 4; c.dataset.g = groupOf(u); c.style.setProperty("--c", col);
+      sm.append(el("span", "un", String(i + 1)), el("h3", "", u.t), el("small", "", u.x.length + " topics")); c.append(sm);
       c.append(el("p", "note", u.extra ? EXTRA_NOTE : "Key concept: " + u.kc + (u.gc ? ". Global context: " + u.gc : "")));
       if (u.soi) c.append(el("p", "soi", "“" + u.soi + "”"));
       const tp = el("div", "topics"); u.x.forEach(x => tp.append(el("span", "tp", x))); c.append(tp);
