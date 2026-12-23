@@ -210,3 +210,4 @@ h3,h4{line-height:1.25}#menubtn{display:none}.disc summary{padding:8px 0}.disc .
 .does{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:20px}.does>div{border-top:2px solid var(--ink);padding-top:14px}.does h3{margin:0 0 6px;font-size:1.3rem}.does p{margin:0;color:var(--mute)}#does>.note{margin-top:26px;font-size:1rem}
 @media(max-width:900px){.does{grid-template-columns:1fr 1fr}}@media(max-width:560px){.does{grid-template-columns:1fr;gap:20px}}
 @media(max-width:560px){.exbar{gap:8px}.excount{flex:1 1 0;min-width:0;line-height:1.2}.exbar .go{padding:9px 12px;white-space:nowrap}.ucard summary{row-gap:0}}
+body>section{margin:0 auto}

@@ -772,13 +772,11 @@ function openExam(idx){
   const hdr = document.querySelector("header"), mb = document.getElementById("menubtn");
   const menu = o => { hdr.classList.toggle("open", o); mb.setAttribute("aria-expanded", o); };
   mb.onclick = () => menu(!hdr.classList.contains("open"));
-  addEventListener("keydown", e => { if (e.key !== "Escape") return; if (dd && dd.open){ dd.open = false; dd.querySelector("summary").focus(); } else if (hdr.classList.contains("open")){ menu(false); mb.focus(); } else if ($("chat").classList.contains("open")){ closeChat(false); $("fab").focus(); } });
+  addEventListener("keydown", e => { if (e.key !== "Escape") return; if (hdr.classList.contains("open")){ menu(false); mb.focus(); } else if ($("chat").classList.contains("open")){ closeChat(false); $("fab").focus(); } });
   if (["terms", "tips"].includes(PAGE)) document.querySelector('header nav a[href$="tools.html"]').setAttribute("aria-current", "page");
   if (PAGE === "guide" || PAGE === "paper") document.querySelector('header nav a[href$="exam.html"]').setAttribute("aria-current", "page");
   const subl = [...document.querySelectorAll(".subnav a")];
   if (subl.length){ const spy = () => { let on = null; for (const a of subl){ const t = document.querySelector(a.getAttribute("href")); if (t && t.offsetHeight && t.getBoundingClientRect().top < 170) on = a; } subl.forEach(a => a === on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")); }; addEventListener("scroll", spy, {passive: true}); spy(); }
-  // header dropdown
-  const dd = document.querySelector("details.dd"); if (dd){ document.addEventListener("click", e => { if (!dd.contains(e.target)) dd.open = false; }); }
 
   function mkcard(p, label, sub, col){
     const idx = PAPERS.indexOf(p), c = el("button", "pc"); c.type = "button"; c.style.setProperty("--c", col);
@@ -793,7 +791,13 @@ function openExam(idx){
       const left = Math.round((x.end - Date.now()) / 60000), a = el("a", "dsbanner resume"); a.href = "paper.html?t=" + encodeURIComponent(t) + "&exam=1"; const tx = el("span"); tx.append(el("b", "", left > 0 ? "Exam in progress: " : "Time is up: "), t + (left > 0 ? ". " + left + (left === 1 ? " minute" : " minutes") + " left." : ". Your paper is ready to mark.")); a.append(tx, el("span", "dsgo", left > 0 ? "Continue" : "Mark it")); document.querySelector(".hero").after(a); break; } } catch (e) {}
   }
 
+  if (PAGE === "subjects"){
+    const g = document.getElementById("subjlist");
+    for (const [name, , , v, , sl] of SITE_SUBJECTS){ const U = UNITS[name] || [], a = link("subjects/" + sl + ".html", ""), n = arr(v).length + ({"individuals and societies": 3, "mathematics": 1}[name] || 0);
+      a.append(subjIcon(name), el("b", "", cap2(name)), el("small", "", U.length + (U.length === 1 ? " unit, " : " units, ") + n + " papers")); g.append(a); }
+  }
   if (PAGE === "subject"){
+    document.querySelector('header nav a[href$="subjects.html"]').setAttribute("aria-current", "page");
     const name = document.body.dataset.subject, H = SITE_SUBJECTS.find(x => x[0] === name); if (!H) return;
     const [, ico, col, v, key] = H, units = arr(v), full = FULL.filter(p => p.subj === key), U = UNITS[name] || [], FC = FCARDS[name] || [];
     const old = {"individuals and societies": [0, 1, 2], "mathematics": [3]}[name] || [];
