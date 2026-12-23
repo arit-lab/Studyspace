@@ -776,14 +776,7 @@ function openExam(idx){
 
   dsInit(PAGE);
   if (PAGE === "home"){
-    const g = document.getElementById("subjgrid");
-    for (const [name, ico, col, v, key, sl] of SITE_SUBJECTS){
-      const U = UNITS[name] || [], nTop = U.reduce((n, u) => n + u.x.length, 0), up = arr(v).length, fm = FULL.filter(p => p.subj === key).length;
-      const cards = (FCARDS[name] || []).reduce((n, x) => n + x.length, 0);
-      const a = el("a", "subjcard"); a.href = ROOT + "subjects/" + sl + ".html"; a.style.setProperty("--c", col);
-      a.append(subjIcon(name), el("h3", "", cap2(name)), el("span", "chip" + ({mathematics: 1, sciences: 1}[name] ? "" : " none"), {mathematics: "Extended mathematics", sciences: "Integrated sciences"}[name] || ""), el("p", "note", U.length + (U.length === 1 ? " unit" : " units") + " · " + nTop + " topics"), el("p", "stats", up + " unit papers · " + fm + " full mocks · " + (cards || "topic") + " flashcards"), el("span", "go2", "Open " + cap2(name)));
-      g.append(a); }
-    const np = document.getElementById("npapers"); if (np) np.textContent = PAPERS.length;
+    const pick = document.getElementById("picksubj"); if (pick) pick.onclick = e => { e.stopPropagation(); scrollTo({top: 0}); dd.open = true; dd.querySelector(".ddm a").focus(); };
   }
 
   if (PAGE === "subject"){
