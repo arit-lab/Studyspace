@@ -214,3 +214,4 @@ body>section{margin:0 auto}
 .drawers{grid-template-columns:repeat(3,1fr)}.drawer small{display:block;line-height:1.4;margin-top:3px}a.go{font-weight:700}
 @media(max-width:860px){.drawers{grid-template-columns:1fr 1fr}}
 .athero #fab{display:none}#fab{border:2px solid var(--hero)}
+[data-page=about] section h2{margin-top:32px}
