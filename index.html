@@ -87,6 +87,13 @@ button{border-radius:8px}.go:hover{filter:none!important;background:#3a342c!impo
 .syacts{margin:22px 0 40px}
 @media(max-width:560px){.un dl,.also{grid-template-columns:1fr;gap:0}.un dd,.also dd{margin-bottom:8px}}
 @media print{.syacts,#sytabs,#syllabus button{display:none!important}.sy[hidden]{display:block}.sy{margin-bottom:28px}.un{break-inside:avoid}}
+.msubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.msubs button{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:center;text-align:left;padding:18px;border:1px solid var(--ln)}.msubs button:hover{border-color:var(--ink)}
+.msubs .ico{grid-row:1/3;display:grid;place-items:center;width:46px;height:46px;border-radius:8px;background:var(--hero)}.msubs b{align-self:end;font:700 1.2rem/1.2 Gabarito,sans-serif}.msubs small{align-self:start;color:var(--mute);font-size:.95rem}
+.back{margin-bottom:20px}.cond{display:inline-flex;gap:10px;align-items:center;margin-bottom:10px;cursor:pointer}.cond input{flex:none;width:20px;height:20px;accent-color:var(--ink)}
+#mopts h3{font-size:1.4rem;margin:26px 0 2px}#mopts .note{font-size:1rem;margin:0 0 10px}.ex{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--ln)}.exs{border-top:2px solid var(--ink)}.ex b{font-weight:600}.ex small{color:var(--mute);font-size:.95rem;grid-column:1}.ex button{grid-column:2;grid-row:1/3}
+#m2[hidden],#m3[hidden],#m1[hidden]{display:none}#paper.nohints .qb button,#paper.nohints .hint{display:none}
+.dt{overflow-x:auto;margin:10px 0}.dt table{border-collapse:collapse;font-size:.95rem}.dt th,.dt td{border:1px solid var(--ln);padding:6px 12px;text-align:left}.dt th{background:var(--hero)}
+@media print{#m1,#m2,#m3{display:none!important}}
 /* tabs: each section is its own page */
 body[data-page]>section{display:none}body[data-page=home]>#home,body[data-page=subjects]>#subjects,body[data-page=syllabus]>#syllabus,body[data-page=mocks]>#mocks,body[data-page=papers]>#papers,body[data-page=bank]>#bank,body[data-page=tools]>#tools,body[data-page=about]>#about{display:block}
 body{min-height:100vh;display:flex;flex-direction:column}body>section{width:100%;margin:0 auto}body>footer{margin-top:auto}body[data-page]>section:not(.hero){padding-top:52px}body[data-page]>section{scroll-margin-top:300px}
@@ -130,14 +137,18 @@ body{min-height:100vh;display:flex;flex-direction:column}body>section{width:100%
 <button class="drawer" data-ask="practice paper"><b>Practice</b><small>Papers with hints</small></button>
 <button class="drawer" data-ask="flashcards"><b>Flashcards</b><small>Flip and learn</small></button>
 <button class="drawer" data-ask="quiz me"><b>Quiz</b><small>One question at a time</small></button>
-<button class="drawer" data-ask="full mock exam"><b>Mock exam</b><small>Full timed paper</small></button></div></div></section>
+<button class="drawer" onclick="location.hash='mocks'"><b>Mock exam</b><small>Full timed paper</small></button></div></div></section>
 <section id="subjects"><h2>Choose your subject</h2><p class="sub">Open units, mock papers and starters, or ask the chatbot.</p><div class="grid" id="grid"></div><div id="reader" hidden></div></section>
 <section id="syllabus"><h2>MYP 5 syllabus</h2><p class="sub" id="sysum"></p><div class="tabs" id="sytabs" role="tablist" aria-label="Syllabus subject"></div><div id="sylist"></div>
 <div class="row syacts"><button id="syall">Open all units</button><button id="syprint">Print full syllabus</button></div>
 <h3 class="syh">Also part of MYP 5</h3>
 <dl class="also"><dt>Personal Project</dt><dd>A project you choose and lead yourself. The report is assessed on planning (A), applying skills (B) and reflecting (C).</dd><dt>Interdisciplinary learning</dt><dd>Work that joins two or more subjects. Ask your teacher which subjects and topic your school is using.</dd></dl>
 <p class="note" id="synote"></p></section>
-<section id="mocks"><h2>Full mock exams</h2><p class="sub">Full papers in a school-exam layout: sections, question numbers and criteria marks. Original questions, unit-based.</p><div class="row"><button class="go" data-mock="0">Humanities: general Mock 1</button><button class="go" data-mock="1">Humanities: Industrialization</button><button class="go" data-mock="2">Humanities: Civil rights and protest</button><button class="go" data-mock="3">Maths: Reasoning with data</button></div><div id="paper" hidden></div></section>
+<section id="mocks">
+<div id="m1"><h2>Full mock exams</h2><p class="sub">Choose your subject first. Then pick the exam you want to sit.</p><div class="msubs" id="msubs"></div></div>
+<div id="m2" hidden><button class="back" id="mb1">Back to all subjects</button><h2 id="mh"></h2><p class="sub">Pick an exam to open it. The timer starts only when you press Start timer.</p>
+<label class="cond"><input type="checkbox" id="mcond"> Exam conditions: hide the hints</label><div id="mopts"></div></div>
+<div id="m3" hidden><button class="back" id="mb2">Back to exam choices</button></div><div id="paper" hidden></div></section>
 <section id="papers"><h2>Subject papers</h2><p class="sub">At least ten mock papers for each subject. Pick a subject, then open a paper.</p><div class="tabs" role="tablist" aria-label="Subject"></div>
 <div class="ps" id="maths10"><h3>Mathematics: 10 unit mock papers</h3><p class="sub">Original 90-minute papers, 60 points each, with Knowing and understanding, Investigating patterns and Real-life application sections.</p><div class="row" id="m10row"></div></div>
 <div class="ps" id="is10"><h3>Individuals and societies: 10 unit mock papers</h3><p class="sub">Original 75-minute papers, 48 points each, with source-based questions, an investigation task and a critical-thinking section.</p><div class="row" id="i10row"></div></div>
@@ -280,7 +291,8 @@ function reply(raw){
   if (/industrial\w*.*mock|mock.*industrial/.test(t)){ closeChat(false); openMock(1); return "I’ve opened the Industrialization unit mock on the page."; }
   if (/civil.*mock|mock.*civil|protest.*mock/.test(t)){ closeChat(false); openMock(2); return "I’ve opened the Civil rights and protest unit mock on the page."; }
   if (/(data|statistics?).*mock|mock.*(data|statistics?)|maths? mock exam/.test(t)){ closeChat(false); openMock(3); return "I’ve opened the Maths Reasoning with data unit mock on the page."; }
-  if (/full mock|mock (test|exam)|humanities mock|exam paper/.test(t)){ closeChat(false); openMock(0); return "I’ve opened a full practice paper on the page. Others are available there too: Industrialization, Civil rights and protest, and Maths Reasoning with data. Each has criteria marks, a timer and hints."; }
+  if (/humanities mock/.test(t)){ closeChat(false); openMock(0); return "I’ve opened a full humanities mock exam on the page."; }
+  if (/full mock|mock (test|exam)|exam paper/.test(t)){ closeChat(false); const es = SUBJ.find(x => ALIAS[x] && ALIAS[x].test(t)); location.hash = "mocks" + (es ? "-" + es.replace(/ /g, "-") : ""); return es ? "I’ve opened the exam choices for " + cap(es) + " on the page." : "I’ve opened the mock exam page. Choose your subject there, then pick an exam."; }
   const explicit = SUBJ.find(s => ALIAS[s] && ALIAS[s].test(t));
   let found = explicit;
   if (!found && profile.subj && /mock|paper|practice|starter|years?/.test(t)) found = profile.subj;
@@ -571,19 +583,22 @@ const TERM_NAMES = TERMS.map(t => t[0]);
 function qHint(x){ const w = (x.match(/[A-Za-z]+/g) || []).find(a => TERM_NAMES.includes(cap(a.toLowerCase())) ); const t = w && TERMS.find(r => r[0].toLowerCase() === w.toLowerCase());
   return (t ? "Command term – " + t[0] + ": " + t[1] + "\n\n" : "") + "Check the criteria and marks. Aim for about one clear point for each mark, then reread the question to make sure you answered it."; }
 let timer = null;
-function openMock(i){ { const t = i >= 4 ? "papers" : "mocks"; goTab(t); $(t).append($("paper")); if (i >= 4) showSubject(i >= 84 ? 2 : Math.floor((i - 4) / 10)); }
-  const PAPER = PAPERS[typeof i === "number" ? i : 0];
+function openMock(i, exSubj){ const exam = exSubj || (i < 4 ? (i === 3 ? "mathematics" : "individuals and societies") : null);
+  if (exam) examScreen(exam); else { goTab("papers"); $("papers").append($("paper")); showSubject(i >= 84 ? 2 : Math.floor((i - 4) / 10)); }
+  $("paper").classList.toggle("nohints", !!exam && $("mcond").checked);
+  const PAPER = typeof i === "object" ? i : PAPERS[i] || PAPERS[0];
   const box = $("paper"); box.hidden = false; box.replaceChildren();
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const head = el("div", "ph"); head.append(el("h3", "", PAPER.title), el("div", "", PAPER.sub));
   const meta = el("div", "pm"); for (const [k, v] of PAPER.meta) meta.append(el("div", "", k + ": " + v)); head.append(meta);
   const bar = el("div", "row"), tm = el("b", "", PAPER.mins + ":00"); let left = PAPER.mins * 60;
-  const st = el("button", "go", "Start timer"); st.onclick = () => { clearInterval(timer); timer = setInterval(() => { left--; tm.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"); if (left <= 0) clearInterval(timer); }, 1000); };
+  const st = el("button", "go", "Start timer"); st.onclick = () => { clearInterval(timer); timer = setInterval(() => { left--; tm.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"); if (left <= 0){ clearInterval(timer); tm.textContent = "Time is up"; } }, 1000); };
   const pr = el("button", "", "Print"); pr.onclick = () => window.print(); bar.append(st, tm, pr); head.append(bar); box.append(head);
   for (const s of PAPER.sections){
     box.append(el("h3", "sec", s.h));
     for (const it of s.items){
       if (it.t === "p") box.append(el("p", "pp", it.x));
+      else if (it.t === "tab"){ const w = el("div", "dt"), tb = el("table"); it.rows.forEach((row, k) => { const tr = el("tr"); row.forEach(c => tr.append(el(k ? "td" : "th", "", c))); tb.append(tr); }); w.append(tb); box.append(w); }
       else if (it.t === "note"){ const n = el("div", "nb"); n.append(el("div", "pg", it.pg), el("div", "", it.x)); box.append(n); }
       else if (it.t === "src"){ const n = el("div", "sr"); n.append(el("b", "", it.l + ": "), el("span", "", it.x)); box.append(n); }
       else { const q = el("div", "q"); q.append(el("b", "qn", "Q " + it.n));
@@ -596,7 +611,7 @@ function openMock(i){ { const t = i >= 4 ? "papers" : "mocks"; goTab(t); $(t).ap
     }
   }
   box.append(el("p", "note", "Original practice paper written for Studyspace. It is unofficial, not an IB paper, and the sources are invented. Check your answers with your teacher; Studyspace does not award grades."));
-  box.scrollIntoView({behavior: "smooth", block: "start"});
+  if (exam) scrollTo({top: 0, behavior: "instant"}); else box.scrollIntoView({behavior: "smooth", block: "start"});
 }
 AR10.forEach((p, k) => { const b = document.createElement("button"); b.textContent = p.btn; b.onclick = () => openMock(74 + k); document.getElementById("ar10row").append(b); });
 DE10.forEach((p, k) => { const b = document.createElement("button"); b.textContent = p.btn; b.onclick = () => openMock(64 + k); document.getElementById("de10row").append(b); });
@@ -607,7 +622,6 @@ SCI10.forEach((p, k) => { const b = document.createElement("button"); b.textCont
 SCIX.forEach((p, k) => { const b = document.createElement("button"); b.textContent = p.btn; b.onclick = () => openMock(84 + k); document.getElementById("sci10row").append(b); });
 IS10.forEach((p, k) => { const b = document.createElement("button"); b.textContent = p.btn; b.onclick = () => openMock(14 + k); document.getElementById("i10row").append(b); });
 MATHS10.forEach((p, k) => { const b = document.createElement("button"); b.textContent = p.btn; b.onclick = () => openMock(4 + k); document.getElementById("m10row").append(b); });
-document.querySelectorAll("[data-mock]").forEach(b => b.onclick = () => openMock(+b.dataset.mock));
 
 /* Subject papers: one tab per subject */
 let showSubject;
@@ -646,6 +660,50 @@ let showSubject;
     opt(bc, "", "All criteria"); CRIT[bs.value].forEach((c, k) => opt(bc, "ABCD"[k], "ABCD"[k] + ": " + c)); draw(); }
   bs.onchange = subject; bt.onchange = bc.onchange = () => draw(); $("bmix").onclick = () => draw(true); $("bm").onclick = more; subject();
   window.BANK_COUNT = BANK.length; }
+
+/* Mock exams: choose a subject, then an exam, then sit it */
+let examRoute, examScreen;
+{ const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const slug = s => s.replace(/ /g, "-"), RANGE = {"mathematics":[4,14],"individuals and societies":[14,24],"sciences":[24,34],"language and literature":[34,44],"physical and health education":[44,54],"language acquisition":[54,64],"design":[64,74],"arts":[74,84]};
+  const unitPapers = s => { const [a, b] = RANGE[s], out = PAPERS.slice(a, b); return s === "sciences" ? out.concat(SCIX) : out; };
+  /* turn an older plain-text mock into the same layout as the other papers */
+  function fromText(s, name){
+    const L = D.P[s + "|1"].split("\n"), [, mins, pts] = L[2].split(" | "), sections = [{h: "Read this first", items: []}]; let src = null;
+    const items = () => sections[sections.length - 1].items;
+    for (const raw of L.slice(3)){ const x = raw.trim(); let m;
+      if (!x || /^(Paper label|LOCAL PRACTICE|Practice section labels)/.test(x)) continue;
+      if ((m = x.match(/^(?:Practice )?(Section [A-D]) - (.*)$/)) || (m = x.match(/^(Questions)( \(.*)$/))){ src = null; sections.push({h: m[1] === "Questions" ? x : m[1] + " – " + m[2], items: []}); }
+      else if (m = x.match(/^(\d+)\. (.*?)\s+\[(\d+)\]$/)) items().push({t: "q", n: m[1], x: m[2], c: [[m[3], "points"]]});
+      else if (x.includes(" | ")){ const row = x.split(" | "), last = items()[items().length - 1]; if (last && last.t === "tab" && last.rows[0].length === row.length && row[0] !== "Option") last.rows.push(row); else items().push({t: "tab", rows: [row]}); }
+      else if (m = x.match(/^(Text [A-Z]) - (.*)$/)){ src = {t: "src", l: m[1], x: m[2]}; items().push(src); }
+      else if (src) src.x += "\n\n" + x;
+      else if (m = x.match(/^(Source [A-Z]) - (.*)$/)) items().push({t: "src", l: m[1], x: m[2]});
+      else items().push({t: "p", x: x.replace(/  +/, ": ")}); }
+    return {title: cap(s) + " – Full mock: " + name, sub: "MYP 5 · " + cap(s) + " · Original practice paper", meta: [["Grade", "Year 5"], ["Criteria", "A to D"], ["Total", pts + " points"], ["Suggested time", mins]], mins: parseInt(mins), sections: sections.filter(q => q.items.length)}; }
+  const FULL = {"mathematics": [["Mixed problem solving", () => fromText("mathematics", "Mixed problem solving")], ["Reasoning with data", () => PAPERS[3]]],
+    "individuals and societies": [["Integrated humanities", () => PAPERS[0]], ["Industrialization and technological development", () => PAPERS[1]], ["Civil rights and social protest", () => PAPERS[2]], ["Riverton: a city transport decision", () => fromText("individuals and societies", "Riverton, a city transport decision")]],
+    "sciences": [["Physics, chemistry and biology", () => fromText("sciences", "Physics, chemistry and biology")]],
+    "language and literature": [["The Quiet Platform", () => fromText("language and literature", "The Quiet Platform")]]};
+  /* sections of these papers stand alone, so one from each of three units makes a new exam (maths paper 5 shares one network across sections) */
+  const MIX = ["mathematics", "individuals and societies", "sciences", "physical and health education"];
+  function mixed(s){ const pool = shuffle(unitPapers(s).filter(p => !/Mixed unit review|Networks and algorithms/.test(p.btn))).slice(0, 3), nm = p => p.btn.replace(/^Paper \d+: /, "");
+    return {title: cap(s) + " – Mixed exam", sub: "MYP 5 · " + cap(s) + " · " + pool.map(nm).join(", "), meta: pool[0].meta, mins: pool[0].mins, sections: pool.map((p, k) => ({h: p.sections[k].h + ": " + nm(p), items: p.sections[k].items}))}; }
+  const info = p => p.meta[3][1] + ", " + p.meta[2][1];
+  function row(name, note, start){ const d = mk("div", "ex"), b = mk("button", "go", "Start"); b.setAttribute("aria-label", "Start " + name); b.onclick = start; d.append(mk("b", "", name), mk("small", "", note), b); return d; }
+  function group(title, note, rows){ const w = mk("div", "exs"); w.append(...rows); $("mopts").append(mk("h3", "", title), mk("p", "note", note), w); }
+  function options(s){
+    $("mh").textContent = cap(s) + ": choose your exam"; $("mopts").replaceChildren();
+    if (FULL[s]) group("Full exams", "Longer papers that test a range of skills.", FULL[s].map(([n, f]) => row(n, info(f()), () => openMock(f(), s))));
+    if (MIX.includes(s)) group("Mixed exam", "Three units in one paper, chosen at random. You get a different exam each time.", [row("Make me a mixed exam", info(unitPapers(s)[0]), () => openMock(mixed(s), s))]);
+    const U = unitPapers(s); group("One-unit exams", "A complete paper on one unit.", [row("Surprise me", "A random unit", () => openMock(U[Math.floor(Math.random() * U.length)], s)), ...U.map(p => row(p.btn.replace(/^Paper \d+: /, ""), info(p), () => openMock(p, s)))]); }
+  let open = null;
+  const step = n => { [1, 2, 3].forEach(k => $("m" + k).hidden = k !== n); if (n !== 3 && $("paper").parentNode === $("mocks")) $("paper").hidden = true; };
+  examScreen = s => { options(s); open = s; $("mocks").append($("paper")); step(3); const h = "#mocks-" + slug(s) + "-exam"; if (location.hash !== h) history.pushState(null, "", h); showTab("mocks"); };
+  examRoute = h => { const s = SUBJ.find(x => h.startsWith("mocks-" + slug(x)));
+    if (!s) return step(1);
+    options(s); if (h.endsWith("-exam") && open === s && $("paper").childNodes.length && $("paper").parentNode === $("mocks")){ $("paper").hidden = false; step(3); } else step(2); };
+  $("mb1").onclick = () => location.hash = "mocks"; $("mb2").onclick = () => location.hash = "mocks-" + slug(open);
+  SUBJ.forEach((s, k) => { const b = mk("button"), n = unitPapers(s).length + (FULL[s] || []).length; b.append(document.querySelectorAll("#grid .sc .ico")[k].cloneNode(true), mk("b", "", cap(s)), mk("small", "", n + " exams" + (MIX.includes(s) ? " and a mixed exam" : ""))); b.onclick = () => location.hash = "mocks-" + slug(s); $("msubs").append(b); }); }
 
 /* MYP 5 syllabus: built from UNITS, so changing a unit there changes it here too */
 let showSyllabus;
@@ -692,7 +750,8 @@ function route(){
   const h = location.hash.slice(1), k = [...document.querySelectorAll(".ps")].findIndex(p => p.id === h);
   if (k >= 0) showSubject(k);
   if (h.startsWith("syllabus-")) showSyllabus(h);
-  showTab(k >= 0 ? "papers" : h.startsWith("syllabus-") ? "syllabus" : TABS[h] ? h : "home");
+  if (h.startsWith("mocks")) examRoute(h);
+  showTab(k >= 0 ? "papers" : h.startsWith("syllabus-") ? "syllabus" : h.startsWith("mocks") ? "mocks" : TABS[h] ? h : "home");
   scrollTo({top: 0, behavior: "instant"});
 }
 addEventListener("hashchange", route); addEventListener("popstate", route); route();
