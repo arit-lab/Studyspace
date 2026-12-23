@@ -787,6 +787,7 @@ function openExam(idx){
 
   dsInit(PAGE);
   if (PAGE === "home"){
+    const hero = document.querySelector(".hero"), near = () => document.body.classList.toggle("athero", hero.getBoundingClientRect().bottom > innerHeight - 90); addEventListener("scroll", near, {passive: true}); addEventListener("resize", near); near();
     try { for (const k of Object.keys(localStorage)) if (k.startsWith("studyspace-exam-v1:")){ const x = JSON.parse(localStorage.getItem(k) || "null"), t = k.slice(19); if (!x || !x.end || !PAPERS.some(p => p.title === t)) continue;
       const left = Math.round((x.end - Date.now()) / 60000), a = el("a", "dsbanner resume"); a.href = "paper.html?t=" + encodeURIComponent(t) + "&exam=1"; const tx = el("span"); tx.append(el("b", "", left > 0 ? "Exam in progress: " : "Time is up: "), t + (left > 0 ? ". " + left + (left === 1 ? " minute" : " minutes") + " left." : ". Your paper is ready to mark.")); a.append(tx, el("span", "dsgo", left > 0 ? "Continue" : "Mark it")); document.querySelector(".hero").after(a); break; } } catch (e) {}
   }

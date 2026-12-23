@@ -211,3 +211,6 @@ h3,h4{line-height:1.25}#menubtn{display:none}.disc summary{padding:8px 0}.disc .
 @media(max-width:900px){.does{grid-template-columns:1fr 1fr}}@media(max-width:560px){.does{grid-template-columns:1fr;gap:20px}}
 @media(max-width:560px){.exbar{gap:8px}.excount{flex:1 1 0;min-width:0;line-height:1.2}.exbar .go{padding:9px 12px;white-space:nowrap}.ucard summary{row-gap:0}}
 body>section{margin:0 auto}
+.drawers{grid-template-columns:repeat(3,1fr)}.drawer small{display:block;line-height:1.4;margin-top:3px}a.go{font-weight:700}
+@media(max-width:860px){.drawers{grid-template-columns:1fr 1fr}}
+.athero #fab{display:none}#fab{border:2px solid var(--hero)}
