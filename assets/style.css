@@ -215,3 +215,4 @@ body>section{margin:0 auto}
 @media(max-width:860px){.drawers{grid-template-columns:1fr 1fr}}
 .athero #fab{display:none}#fab{border:2px solid var(--hero)}
 [data-page=about] section h2{margin-top:32px}
+header .brand{display:inline-flex;align-items:center;gap:10px}header .brand img{display:block;flex:none}
