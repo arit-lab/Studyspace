@@ -2,8 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Studyspace – MYP revision with a chatbot</title>
 <style>
-:root{color-scheme:light;--bg:#f5f7ff;--pn:#fff;--ink:#1d2540;--mute:#5d6685;--ac:#5b5bf0;--ac2:#8a5cf6;--ai:#fff;--ln:#dde2f5;--hero:#eceeff;--ok:#12a36b;--sh:0 6px 20px #2a3a8a18}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111426;--pn:#1b1f38;--ink:#eef0ff;--mute:#a4abcc;--ac:#8c8cff;--ac2:#b08cff;--ai:#111426;--ln:#2e3459;--hero:#1a1f3d;--ok:#4fd8a0;--sh:0 6px 20px #0006}}
+:root{color-scheme:light;--bg:#f7f1e5;--pn:#fffcf5;--ink:#141210;--mute:#5c5448;--ac:#141210;--ac2:#3a342c;--ai:#fbf6ec;--ln:#dccfb8;--hero:#ede3d0;--ok:#2f6b46;--sh:0 6px 20px #3a2e1a18}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font:16px/1.6 ui-rounded,"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
 a{color:var(--ac)}:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
@@ -11,7 +10,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
 header b{font-size:1.25rem;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
 nav{display:flex;gap:4px;flex-wrap:wrap}nav a{color:var(--ink);text-decoration:none;padding:6px 12px;border-radius:999px;font-weight:600;font-size:.95rem}nav a:hover{background:var(--hero)}
 section{max-width:1000px;margin:auto;padding:28px 16px}h2{font-size:1.5rem;margin:0 0 6px}.sub{color:var(--mute);margin:0 0 16px}
-.hero{max-width:none;text-align:center;padding:56px 16px 40px;background:radial-gradient(circle at 20% 0,#8a5cf633,transparent 45%),radial-gradient(circle at 85% 20%,#5b5bf033,transparent 40%),var(--hero)}
+.hero{max-width:none;text-align:center;padding:56px 16px 40px;background:radial-gradient(circle at 20% 0,#d9c7a655,transparent 45%),radial-gradient(circle at 85% 20%,#cbb48a44,transparent 40%),var(--hero)}
 .hero h1{margin:0 0 10px;font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.15}.hero p{max-width:580px;margin:8px auto 20px;color:var(--mute);font-size:1.08rem}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:760px;margin:22px auto 0}
 .tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px;border-radius:18px;border:1px solid var(--ln);background:var(--pn);box-shadow:var(--sh);font-weight:700;transition:transform .15s}
@@ -21,17 +20,17 @@ button:hover{background:var(--hero)}button:active{transform:scale(.97)}
 button.go{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--ai);border:0;font-weight:700}button.go:hover{filter:brightness(1.07)}
 .cta{padding:13px 26px;font-size:1.1rem;border-radius:999px;box-shadow:var(--sh)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
-.sc,.tool{background:var(--pn);border:1px solid var(--ln);border-top:5px solid var(--c,var(--ac));border-radius:18px;padding:16px;box-shadow:var(--sh)}
+.sc,.tool{background:var(--pn);border:1px solid var(--ln);border-top:5px solid var(--ac);border-radius:18px;padding:16px;box-shadow:var(--sh)}
 .sc h3,.tool h3{margin:0 0 10px;font-size:1.1rem}.tool p{margin:0 0 10px;color:var(--mute)}
-.sc .ico{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;margin-right:8px;background:color-mix(in srgb,var(--c,var(--ac)) 20%,transparent)}
+.sc .ico{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;margin-right:8px;background:var(--hero)}
 .row{display:flex;flex-wrap:wrap;gap:6px}.row[hidden]{display:none}
 #reader{background:var(--pn);border:1px solid var(--ln);border-radius:18px;padding:16px;margin-top:16px;scroll-margin-top:70px;box-shadow:var(--sh)}
 .paper{white-space:pre-wrap;margin:10px 0}.hint{background:var(--hero);border-radius:12px;padding:8px 12px}
 .note{font-size:.85rem;color:var(--mute)}footer{text-align:center;padding:28px 16px 90px}
 .safe{display:flex;gap:10px;align-items:flex-start;background:var(--hero);border-radius:16px;padding:14px 16px}
-#fab{position:fixed;right:18px;bottom:18px;z-index:9;padding:14px 20px;border-radius:999px;font-weight:700;box-shadow:0 8px 24px #5b5bf055;animation:pop 2.5s ease-in-out infinite}
+#fab{position:fixed;right:18px;bottom:18px;z-index:9;padding:14px 20px;border-radius:999px;font-weight:700;box-shadow:0 8px 24px #14121044;animation:pop 2.5s ease-in-out infinite}
 @keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-#chat{position:fixed;right:18px;bottom:18px;width:400px;max-width:calc(100vw - 24px);height:min(620px,calc(100vh - 24px));z-index:10;background:var(--bg);border:1px solid var(--ln);border-radius:22px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 14px 44px #1a1f5a44}
+#chat{position:fixed;right:18px;bottom:18px;width:400px;max-width:calc(100vw - 24px);height:min(620px,calc(100vh - 24px));z-index:10;background:var(--bg);border:1px solid var(--ln);border-radius:22px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 14px 44px #14121033}
 #chat.open{display:flex}
 .top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--ai)}
 .top .who{display:flex;gap:10px;align-items:center}.top .av{width:36px;height:36px;border-radius:50%;background:#fff3;display:grid;place-items:center;font-size:1.3rem}
@@ -50,7 +49,7 @@ form{display:flex;gap:8px;padding:10px 14px 14px}input{flex:1;min-width:0;border
 #paper{background:var(--pn);border:1px solid var(--ln);border-radius:18px;padding:20px;margin-top:16px;scroll-margin-top:70px;box-shadow:var(--sh)}
 .ph h3{margin:0}.pm{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:2px 12px;margin:8px 0;font-size:.9rem;color:var(--mute)}
 .sec{border-bottom:3px solid var(--ac);margin:22px 0 8px;padding-bottom:4px}.pp{white-space:pre-wrap}
-.nb{background:#fbfbf6;color:#222;border-left:10px solid #555;border-radius:8px;padding:10px 14px;margin:8px 0;font-family:"Segoe Print","Comic Sans MS",cursive;white-space:pre-wrap;background-image:repeating-linear-gradient(transparent 0 25px,#bcd9ee 25px 26px)}
+.nb{background:#fdf8ec;color:var(--ink);border-left:10px solid var(--ink);border-radius:8px;padding:10px 14px;margin:8px 0;font-family:"Segoe Print","Comic Sans MS",cursive;white-space:pre-wrap;background-image:repeating-linear-gradient(transparent 0 25px,#e0d3ba 25px 26px)}
 .nb .pg{text-align:right;font-style:italic}.sr{border:1px solid var(--ln);background:var(--hero);border-radius:10px;padding:10px 14px;margin:8px 0;white-space:pre-wrap}
 .q{display:grid;grid-template-columns:52px 1fr auto;gap:8px;padding:10px 0;border-bottom:1px solid var(--ln)}.qb{white-space:pre-wrap}
 .cs{display:flex;flex-direction:column;gap:3px}.chip{background:var(--hero);border-radius:999px;padding:1px 10px;font-size:.8rem;text-align:center;border:1px solid var(--ln)}
@@ -319,8 +318,7 @@ function reader(s, n){
 const grid = $("grid");
 for (const s of SUBJ){
   const c = document.createElement("div"); c.className = "sc";
-  const SV = {"language and literature":["📚","#e0567a"],"language acquisition":["🗣️","#e58a2b"],"individuals and societies":["🌍","#2a9d8f"],"sciences":["🔬","#3b82f6"],"mathematics":["➗","#8b5cf6"],"arts":["🎨","#d9489b"],"physical and health education":["🏃","#16a34a"],"design":["💡","#0891b2"]};
-  c.style.setProperty("--c", (SV[s] || ["📘","#5b5bf0"])[1]);
+  const SV = {"language and literature":["📚"],"language acquisition":["🗣️"],"individuals and societies":["🌍"],"sciences":["🔬"],"mathematics":["➗"],"arts":["🎨"],"physical and health education":["🏃"],"design":["💡"]};
   const h = document.createElement("h3"); const ic = document.createElement("span"); ic.className = "ico"; ic.textContent = (SV[s] || ["📘"])[0]; h.append(ic, document.createTextNode(cap(s))); c.append(h);
   const L = UNITS[s] || [], nTop = L.reduce((n, u) => n + u.x.length, 0), papers = ["1","2","3","4","5"].filter(n => D.P[s + "|" + n]);
   const d = document.createElement("p"); d.className = "note"; d.style.margin = "-4px 0 12px"; d.textContent = L.length + (L.length === 1 ? " unit" : " units") + " · " + nTop + " topics · " + papers.length + " practice papers"; c.append(d);
