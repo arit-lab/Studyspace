@@ -167,17 +167,17 @@ function unitsInScope(){ const L = unitList(); return profile.unit != null && L[
 function scopeLabel(){ const u = unitList()[profile.unit]; return cap(profile.subj) + (u ? " · " + u.t : " · all units"); }
 function buildDeck(){ const out = [];
   for (const u of unitsInScope()){
-    out.push({f: "Unit: " + u.t + "\n\nWhat is its key concept?", b: u.kc + (u.gc ? "\nGlobal context: " + u.gc : "")});
+    if (u.kc) out.push({f: "Unit: " + u.t + "\n\nWhat is its key concept?", b: u.kc + (u.gc ? "\nGlobal context: " + u.gc : "")});
     if (u.soi) out.push({f: "Unit: " + u.t + "\n\nCan you state its statement of inquiry?", b: u.soi});
-    for (const x of u.x) out.push({f: x + "\n\n(" + u.t + ")\n\nExplain this in your own words and give one example.", b: "Part of the unit “" + u.t + "”. Key concept: " + u.kc + ".\nCheck your explanation against your class notes or teacher."}); }
+    for (const x of u.x) out.push({f: x + "\n\n(" + u.t + ")\n\nExplain this in your own words and give one example.", b: "Part of the unit “" + u.t + "”." + (u.kc ? " Key concept: " + u.kc + "." : "") + "\nCheck your explanation against your class notes or teacher."}); }
   return out; }
 function termDeck(){ return TERMS.map(t => ({f: t[0], b: t[1]})); }
 function cardMsg(){ const c = deck[fc]; return "🃏 " + (deck.label || "") + "\nCard " + (fc + 1) + " of " + deck.length + "\n\n" + (flip ? c.b : c.f + (flip ? "" : "\n\nThink first, then press Flip.")); }
 function buildQuiz(){ const L = unitsInScope(), all = Object.values(UNITS).flat(), items = [];
-  const kcs = [...new Set(all.map(u => u.kc))], gcs = [...new Set(all.map(u => u.gc).filter(Boolean))];
+  const kcs = [...new Set(all.map(u => u.kc).filter(Boolean))], gcs = [...new Set(all.map(u => u.gc).filter(Boolean))];
   const pick = (ans, pool, n) => shuffle(pool.filter(p => p !== ans)).slice(0, n);
   for (const u of L){
-    if (kcs.length > 3) items.push({q: "In the unit “" + u.t + "”, what is the key concept?", ans: u.kc, opts: shuffle([u.kc, ...pick(u.kc, kcs, 3)]), why: u.t + " has the key concept " + u.kc + "."});
+    if (u.kc && kcs.length > 3) items.push({q: "In the unit “" + u.t + "”, what is the key concept?", ans: u.kc, opts: shuffle([u.kc, ...pick(u.kc, kcs, 3)]), why: u.t + " has the key concept " + u.kc + "."});
     if (u.gc && gcs.length > 3) items.push({q: "Which global context goes with the unit “" + u.t + "”?", ans: u.gc, opts: shuffle([u.gc, ...pick(u.gc, gcs, 3)]), why: u.t + " uses the global context " + u.gc + "."});
     const others = all.filter(o => o !== u).flatMap(o => o.x);
     for (const x of shuffle(u.x).slice(0, 3)) items.push({q: "Which of these topics is studied in “" + u.t + "”?", ans: x, opts: shuffle([x, ...pick(x, others.filter(o => !u.x.includes(o)), 3)]), why: "“" + x + "” is part of " + u.t + "."});
@@ -320,7 +320,10 @@ const UNITS = {
 {t:"Biology: Energy and respiration",kc:"Change",gc:"Scientific and technical innovation",x:["Energy transfer","Cell respiration","Aerobic and anaerobic respiration","Food chains and webs"]},
 {t:"Biology: Patterns and inheritance",kc:"Relationships",gc:"Orientation in space and time",x:["DNA","Genome mapping and applications","Mitosis and meiosis","Reproduction and life cycles"]},
 {t:"Biology: Movement and transport",kc:"Change",gc:"Fairness and development",x:["Diffusion and osmosis","Tropisms","Transpiration and translocation","Gas exchange","Transport systems"]},
-{t:"Biology: Evidence, health and disease",kc:"Evidence",gc:"Scientific and technical innovations",x:["Using evidence to make decisions","Factors affecting human health","Vaccination"]}],
+{t:"Biology: Evidence, health and disease",kc:"Evidence",gc:"Scientific and technical innovations",x:["Using evidence to make decisions","Factors affecting human health","Vaccination"]},
+{t:"Extra chemistry: atoms, bonding and reactions",kc:"",gc:"",extra:true,x:["Atomic structure","Electron configuration","Ionic, covalent and metallic bonding","Word equations and chemical formulas","Energy changes in reactions","Rates of reaction and collision theory","pH scale and indicators","States and properties of matter","Periodic table: groups, periods and trends","Combustion","Reactivity series of metals","Corrosion and rusting","Nuclear energy"]},
+{t:"Extra physics: magnetism, circuits and waves",kc:"",gc:"",extra:true,x:["Magnetism and magnetic fields","Electric circuits","Longitudinal and transverse waves","The wave equation"]},
+{t:"Extra biology: body systems, evolution and organisms",kc:"",gc:"",extra:true,x:["Cells, tissues, organs and systems","Pathogens and parasites","Predator and prey relationships","Homeostasis","Nervous system","Blood components","Structure of the heart and blood vessels","Variation, natural selection and adaptation","Interdependency","Classification","Unity and diversity of life"]}],
 "physical and health education":[
 {t:"PHE overview (general, from the IB subject brief)",kc:"Change, communication, relationships",gc:"Identities and relationships",soi:"Being physically active and making informed choices supports a balanced, healthy life.",x:["Aims: use inquiry, take part effectively, build positive relationships","At least half of teaching time is physical activity","Related concepts: energy, balance, refinement","Knowing and understanding: explaining PHE knowledge and terms","Planning for performance: setting goals and designing a plan","Applying and performing: carrying out skills and strategies","Reflecting and improving performance: evaluating and setting next steps","Physical and psychological dimensions of performance","Social responsibility and positive relationships","Optional eAssessment: an ePortfolio"]}],
 "design":[
@@ -331,9 +334,10 @@ const UNITS = {
 {t:"Art speaks out",kc:"Aesthetics",gc:"Personal and cultural expression",soi:"Artists draw attention to human impact on the environment.",x:["Environmental issues in art","Research and case studies","Nature-inspired designs with eco messages","Composition"]},
 {t:"Indian miniature",kc:"Culture",gc:"Orientation in space and time",soi:"Artists use cultural styles and symbolic representation to tell stories and preserve heritage.",x:["Mughal, Rajasthani, Pahari and Deccan styles","Fine brush control","Natural pigments","Borders and flat perspective","Reflection and evaluation"]},
 {t:"e-Portfolio",kc:"Final portfolio",gc:"",soi:"",x:["Finishing task 4","Creating the final 30-page e-portfolio"]}]};
+const EXTRA_NOTE = "Extra topics from Brilliant Learning’s Integrated Science notes. They are not in your school’s unit overviews, so ask your teacher if you need them.";
 const UNIT_NOTE = "Based on your school’s MYP 5 unit overviews for 2026–27. Check them with your teacher.";
 function unitList(){ return UNITS[profile.subj] || []; }
-function overview(u){ return u.t + "\nKey concept: " + u.kc + (u.gc ? "\nGlobal context: " + u.gc : "") + (u.soi ? "\nStatement of inquiry: " + u.soi : "") + "\n\nWhat you study:\n- " + u.x.join("\n- ") + "\n\nType topic cards to test your recall."; }
+function overview(u){ return u.t + (u.extra ? "\n" + EXTRA_NOTE : "") + (u.kc ? "\nKey concept: " + u.kc : "") + (u.gc ? "\nGlobal context: " + u.gc : "") + (u.soi ? "\nStatement of inquiry: " + u.soi : "") + "\n\nWhat you study:\n- " + u.x.join("\n- ") + "\n\nType topic cards to test your recall."; }
 let uc = null;
 function ucMsg(){ setChips(["Flip", "Stop"]); return "🧠 Topic " + (uc.i + 1) + " of " + uc.u.x.length + " · " + uc.u.t + "\n\n" + uc.u.x[uc.i] + "\n\nCan you explain it? Think first, then press Flip."; }
 function startUC(){ const u = unitList()[profile.unit]; if (!u) return profile.subj && UNITS[profile.subj] ? askUnit() : askYear(); mode = "ucards"; uc = {u, i: 0, review: []}; return ucMsg(); }
